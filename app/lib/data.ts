@@ -9,7 +9,11 @@ import {
 } from './definitions';
 import { formatCurrency } from './utils';
 
-const sql = postgres(process.env.POSTGRES_URL!, { ssl: 'require' });
+const sql = postgres(process.env.POSTGRES_URL!, {
+  ssl: 'require',
+  prepare: false,
+});
+
 
 export async function fetchRevenue() {
   try {
@@ -32,12 +36,19 @@ export async function fetchRevenue() {
 
 export async function fetchLatestInvoices() {
   try {
-    const data = await sql<LatestInvoiceRaw[]>`
-    SELECT invoices.amount, customers.name, customers.image_url, customers.email
+  const data = await sql<LatestInvoiceRaw[]>`
+    SELECT
+      invoices.id,
+      invoices.amount,
+      customers.name,
+      customers.image_url,
+      customers.email
     FROM invoices
     JOIN customers ON invoices.customer_id = customers.id
     ORDER BY invoices.date DESC
-    LIMIT 5`;
+    LIMIT 5
+  `;
+
 
     const latestInvoices = data.map((invoice) => ({
       ...invoice,

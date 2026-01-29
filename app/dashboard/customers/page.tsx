@@ -1,8 +1,24 @@
 import { Metadata } from 'next';
+import CustomersTable from '@/app/ui/customers/table';
+import { fetchFilteredCustomers } from '@/app/lib/data';
 
 export const metadata: Metadata = {
   title: 'Customers',
 };
-export default function Page() {
-    return <p>Customers Page</p>;
+
+export default async function Page({
+  searchParams,
+}: {
+  searchParams?: Promise<{ query?: string }>;
+}) {
+  const sp = await searchParams;
+  const query = sp?.query || '';
+
+  const customers = await fetchFilteredCustomers(query);
+
+  return (
+    <div>
+      <CustomersTable customers={customers} />
+    </div>
+  );
 }
